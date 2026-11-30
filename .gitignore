@@ -1,4 +1,5 @@
 .idea
 .obsidian
+docs/html
 build
 CMakeUserPresets.json
