@@ -2,6 +2,7 @@
 #include <caldera/graph_executor.hpp>
 
 #include "caldera/detail/access_resolver.hpp"
+#include "caldera/user_context.hpp"
 
 #include <caldera/render_graph.hpp>
 #include <caldera/resource_map.hpp>
@@ -336,14 +337,19 @@ void GraphExecutor::disable_debug_labels() noexcept {
     m_vkCmdEndDebugUtilsLabelEXT = nullptr;
 }
 
-std::expected<SubmittableGraph, vk::Result>
-GraphExecutor::execute(RenderGraph const &graph, ExecutionContext const &context, ExecutionMemory &memory) {
+std::expected<SubmittableGraph, vk::Result> GraphExecutor::execute(RenderGraph const &graph, UserContext &context,
+                                                                   ExecutionMemory &memory) {
     assert(graph && "graph must not be empty");
-    context.resourceMap->bind_resources(graph.m_resources);
+    assert(context.has_specifics() &&
+           "user context must have rsource map, resource state manager, and command buffer distributor");
+
+    auto [resourceMap, stateManager, cmdDistributor] = context.get_specifics();
+
+    resourceMap.bind_resources(graph.m_resources);
 
     ::prepare_execution_memory(memory, graph.m_compiled);
 
-    ::translate_compiled_barriers(memory, graph.m_compiled, *context.resourceMap);
+    ::translate_compiled_barriers(memory, graph.m_compiled, resourceMap);
     ::copy_pass_dependencies(memory, graph.m_compiled);
 
     DebugLabelsPFNs const labelFuncs{.vkCmdBeginDebugUtilsLabelEXT = m_vkCmdBeginDebugUtilsLabelEXT,
@@ -355,11 +361,11 @@ GraphExecutor::execute(RenderGraph const &graph, ExecutionContext const &context
         auto const &pass = graph.m_compiled.compiledPasses[passIdx];
 
         ::generate_initial_barriers_for_pass(
-            memory, graph.m_compiled, *context.stateManager, *context.resourceMap, graph.m_families,
+            memory, graph.m_compiled, stateManager, resourceMap, graph.m_families,
             std::span{graph.m_compiled.initImages.begin() + pass.initImageOffset, pass.initImageSize},
             std::span{graph.m_compiled.initBuffers.begin() + pass.initBufferOffset, pass.initBufferSize});
 
-        context.resourceMap->bind_resource_filters(
+        resourceMap.bind_resource_filters(
             std::span{graph.m_compiled.allowedImages.begin() + pass.allowedImageOffset, pass.allowedImageSize},
             std::span{graph.m_compiled.allowedBuffers.begin() + pass.allowedBufferOffset, pass.allowedBufferSize},
             std::span{graph.m_compiled.allowedImageViews.begin() + pass.allowedImageViewOffset,
@@ -369,9 +375,9 @@ GraphExecutor::execute(RenderGraph const &graph, ExecutionContext const &context
         ::print_pass_barriers(memory, pass, passIdx);
 #endif
 
-        auto const cmd = context.distributor->take_buffer(pass.familyIdx);
+        auto const cmd = cmdDistributor.take_buffer(pass.familyIdx);
 
-        if (auto const rCode = ::process_cmd(cmd, memory, *context.resourceMap, pass, labelFuncs);
+        if (auto const rCode = ::process_cmd(cmd, memory, resourceMap, pass, labelFuncs);
             rCode < vk::Result::eSuccess) {
             return std::unexpected(rCode);
         }
@@ -380,11 +386,11 @@ GraphExecutor::execute(RenderGraph const &graph, ExecutionContext const &context
             pass.familyIdx, cmd,
             std::span{memory.passDependencies.data() + pass.passDependencyOffset, pass.passDependencySize});
 
-        context.resourceMap->bind_resource_filters({}, {}, {});
+        resourceMap.bind_resource_filters({}, {}, {});
     }
 
-    ::dump_resource_states<ImageTag>(*context.stateManager, *context.resourceMap, graph.m_compiled, graph.m_families);
-    ::dump_resource_states<BufferTag>(*context.stateManager, *context.resourceMap, graph.m_compiled, graph.m_families);
+    ::dump_resource_states<ImageTag>(stateManager, resourceMap, graph.m_compiled, graph.m_families);
+    ::dump_resource_states<BufferTag>(stateManager, resourceMap, graph.m_compiled, graph.m_families);
 
     result.passes = std::span{memory.submittablePasses};
     return result;

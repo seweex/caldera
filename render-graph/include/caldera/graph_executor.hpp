@@ -52,7 +52,7 @@ class GraphExecutor {
      * records them
      */
     [[nodiscard]] std::expected<SubmittableGraph, vk::Result>
-    execute(RenderGraph const &graph, ExecutionContext const &context, ExecutionMemory &memory);
+    execute(RenderGraph const &graph, UserContext &context, ExecutionMemory &memory);
 
   private:
     PFN_vkCmdBeginDebugUtilsLabelEXT m_vkCmdBeginDebugUtilsLabelEXT = nullptr;
