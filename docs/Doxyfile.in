@@ -1,0 +1,24 @@
+PROJECT_NAME           = "Caldera Render Graph"
+PROJECT_NUMBER         = @PROJECT_VERSION@
+PROJECT_BRIEF          = "@PROJECT_DESCRIPTION@"
+USE_MDFILE_AS_MAINPAGE = "@PROJECT_SOURCE_DIR@/README.md"
+
+OUTPUT_DIRECTORY       = "@CMAKE_CURRENT_BINARY_DIR@"
+INPUT                  = "@PROJECT_SOURCE_DIR@/render-graph" \
+                         "@PROJECT_SOURCE_DIR@/README.md"
+FILE_PATTERNS          = *.cpp *.hpp *.md
+RECURSIVE              = YES
+EXTRACT_ALL            = YES
+
+GENERATE_HTML          = YES
+HAVE_DOT               = YES
+CALL_GRAPH             = YES
+GENERATE_TREEVIEW      = YES
+DISABLE_INDEX          = NO
+FULL_SIDEBAR           = NO
+HTML_COLORSTYLE        = LIGHT
+HTML_EXTRA_STYLESHEET  = "@PROJECT_SOURCE_DIR@/external/doxygen-awesome-css/doxygen-awesome.css"
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+DOT_TRANSPARENT        = YES
+GENERATE_LATEX         = NO
