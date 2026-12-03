@@ -98,7 +98,7 @@ Caldera separates rendering into three stages: **Declaration**, **Compilation**,
    Ensure `doxygen` is installed on your system and the `doxygen-awesome-css` submodule is initialized:
    ```bash
    cmake -B build -DCALDERA_BUILD_DOCS=ON
-   cmake --build build --target docs
+   cmake --build build --target caldera-docs
    ```
 
 ## 🚀 Quick Start
