@@ -25,8 +25,8 @@ void RenderGraph::reset() noexcept {
 
 RenderGraph::operator bool() const noexcept { return m_allocator.is_valid(); }
 bool RenderGraph::operator!() const noexcept { return !this->operator bool(); }
-bool RenderGraph::operator==(std::nullptr_t) const noexcept { return this->operator bool(); }
-bool RenderGraph::operator!=(std::nullptr_t) const noexcept { return !this->operator bool(); }
+bool RenderGraph::operator==(std::nullptr_t) const noexcept { return !this->operator bool(); }
+bool RenderGraph::operator!=(std::nullptr_t) const noexcept { return this->operator bool(); }
 
 std::expected<RenderGraph, vk::Result> RenderGraph::create(vk::Device const device, VmaAllocator const allocator,
                                                            FamilyNumbers const &families, GraphIR const &ir) {
