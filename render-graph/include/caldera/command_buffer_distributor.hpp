@@ -40,6 +40,7 @@ class CommandBufferDistributor {
     [[nodiscard]] vk::CommandBuffer take_buffer(uint32_t family);
 
     friend class GraphExecutor;
+    friend class detail::TestAccess<CommandBufferDistributor>;
 
     std::vector<detail::CommandFamily> m_commandFamilies;
 };

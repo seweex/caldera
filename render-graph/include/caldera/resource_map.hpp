@@ -104,6 +104,7 @@ class ResourceMap {
                                std::span<ImageViewID const> imageViews) noexcept;
 
     friend class GraphExecutor;
+    friend class detail::TestAccess<ResourceMap>;
 
     std::vector<vk::Image> m_persistentImages;
     std::vector<vk::Buffer> m_persistentBuffers;
