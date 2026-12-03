@@ -15,6 +15,7 @@ FetchContent_MakeAvailable(googletest)
 add_executable(caldera-unit-tests
     ${CMAKE_CURRENT_LIST_DIR}/src/unit/command_buffer_distributor.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/unit/graph_declarator.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/src/unit/pass_declarator.cpp
 )
 
 target_compile_definitions(caldera-render-graph PUBLIC VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1)
