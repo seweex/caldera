@@ -22,14 +22,14 @@ namespace {
 
 [[nodiscard]] auto get_view(auto const id, auto const &persistentViewList, auto const &transientViewList,
                             auto const &filter) {
-    if (id.image.isTransient) {
-        assert(std::ranges::is_sorted(filter));
+    assert(std::ranges::is_sorted(filter));
 
-        if (!filter.empty())
-            assert(std::ranges::binary_search(filter, id) && "unallowed view was requested");
+    if (!filter.empty())
+        assert(std::ranges::binary_search(filter, id) && "unallowed resource was requested");
 
+    if (id.image.isTransient)
         return transientViewList[id.index].handle;
-    } else {
+    else {
         auto const [refImage, handle] = persistentViewList[id.index];
         assert(refImage == id.image && "the creation image and the requested one are not the same");
 
