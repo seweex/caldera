@@ -21,6 +21,7 @@ add_executable(caldera-unit-tests
         ${CMAKE_CURRENT_LIST_DIR}/src/unit/resource_map.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/unit/resource_state_manager.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/unit/user_context.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/src/unit/access_resolver.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/vma_impl.cpp
 )
 
