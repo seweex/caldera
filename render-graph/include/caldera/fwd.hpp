@@ -13,6 +13,7 @@ template <class TagTy> struct BasicResourceVersion;
 
 using ImageID = BasicResourceID<ImageTag>;
 using BufferID = BasicResourceID<BufferTag>;
+struct ImageViewID;
 
 using ImageVersion = BasicResourceVersion<ImageTag>;
 using BufferVersion = BasicResourceVersion<BufferTag>;
