@@ -37,7 +37,8 @@ detail::GraphAllocator::allocate(GraphIR const &ir, ImageTrackingTable const &im
         return std::unexpected(rCode);
     }
 
-    rCode = append_with_created_image_views(m_device, ir.imageViewRequests, result.transientImages, result.transientImageViews);
+    rCode = append_with_created_image_views(m_device, ir.imageViewRequests, result.transientImages,
+                                            result.transientImageViews);
 
     if (rCode < vk::Result::eSuccess) {
         deallocate(result);
@@ -58,10 +59,8 @@ void detail::GraphAllocator::deallocate(GraphResources &resources) {
     resources = {};
 }
 
-bool detail::GraphAllocator::is_valid() const noexcept {
-    assert((m_allocator != nullptr) == (m_device != nullptr));
-    return m_allocator != nullptr && m_device != nullptr;
-}
+bool detail::GraphAllocator::is_valid() const noexcept { return m_allocator != nullptr && m_device != nullptr; }
+
 void detail::GraphAllocator::reset() noexcept {
     m_device = nullptr;
     m_allocator = nullptr;
