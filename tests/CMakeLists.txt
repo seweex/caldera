@@ -18,6 +18,7 @@ add_executable(caldera-unit-tests
         ${CMAKE_CURRENT_LIST_DIR}/src/unit/pass_declarator.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/unit/render_graph.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/unit/resource_id.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/src/unit/resource_map.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/vma_impl.cpp
 )
 
