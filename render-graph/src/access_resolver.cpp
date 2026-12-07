@@ -94,7 +94,7 @@ std::array<ImageBarrier, 2>
 AccessResolver::resolve_ownership_hazard(ImageID const image, FamilyNumbers const &families, ImageTouch const &src,
                                          ImageTouch const &dst, ImageTrackedInfo const &trackedInfo) const noexcept {
     auto const srcFamily = families.get(src.family);
-    auto const dstFamily = families.get(src.family);
+    auto const dstFamily = families.get(dst.family);
 
     ImageBarrier const release{
         .srcStages = src.stages,
@@ -128,7 +128,7 @@ std::array<BufferBarrier, 2> AccessResolver::resolve_ownership_hazard(BufferID c
                                                                       BufferTouch const &src, BufferTouch const &dst,
                                                                       BufferTrackedInfo const &) const noexcept {
     auto const srcFamily = families.get(src.family);
-    auto const dstFamily = families.get(src.family);
+    auto const dstFamily = families.get(dst.family);
 
     BufferBarrier const release{.srcStages = src.stages,
                                 .srcAccess = src.access,
