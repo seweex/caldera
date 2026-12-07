@@ -23,6 +23,7 @@ add_executable(caldera-unit-tests
         ${CMAKE_CURRENT_LIST_DIR}/src/unit/user_context.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/unit/access_resolver.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/unit/touch_translator.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/src/unit/graph_allocator.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/vma_impl.cpp
 )
 
