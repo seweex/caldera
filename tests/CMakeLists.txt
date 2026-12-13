@@ -27,7 +27,16 @@ add_executable(caldera-unit-tests
         ${CMAKE_CURRENT_LIST_DIR}/src/vma_impl.cpp
 )
 
+add_executable(caldera-integration-tests
+        ${CMAKE_CURRENT_LIST_DIR}/src/integration/compilation.cpp
+)
+
 target_link_libraries(caldera-unit-tests PRIVATE
+        GTest::gtest_main
+        caldera-render-graph
+)
+
+target_link_libraries(caldera-integration-tests PRIVATE
         GTest::gtest_main
         caldera-render-graph
 )
@@ -37,6 +46,15 @@ set_target_properties(caldera-unit-tests PROPERTIES
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS OFF
 )
+
+set_target_properties(caldera-integration-tests PROPERTIES
+        CXX_STANDARD 23
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF
+)
+
+target_include_directories(caldera-integration-tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/render-graph/src)
 
 include(GoogleTest)
 gtest_discover_tests(caldera-unit-tests)
