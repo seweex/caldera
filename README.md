@@ -1,3 +1,5 @@
+![Caldera](assets/banner.jpeg)
+
 # Caldera
 
 **Caldera** is a render graph library for Vulkan written in C++23. It handles pass dependencies, resource versioning, synchronization barriers, and transient memory allocation without hiding Vulkan's explicit model.
