@@ -29,6 +29,8 @@ add_executable(caldera-unit-tests
 
 add_executable(caldera-integration-tests
         ${CMAKE_CURRENT_LIST_DIR}/src/integration/compilation.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/src/integration/allocations.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/src/vma_impl.cpp
 )
 
 target_link_libraries(caldera-unit-tests PRIVATE
