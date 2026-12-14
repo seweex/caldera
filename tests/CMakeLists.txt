@@ -31,6 +31,7 @@ add_executable(caldera-integration-tests
         ${CMAKE_CURRENT_LIST_DIR}/src/integration/compilation.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/integration/allocations.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/integration/render_graph.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/src/integration/e2e.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/vma_impl.cpp
 )
 
@@ -61,3 +62,4 @@ target_include_directories(caldera-integration-tests PRIVATE
 
 include(GoogleTest)
 gtest_discover_tests(caldera-unit-tests)
+gtest_discover_tests(caldera-integration-tests)
