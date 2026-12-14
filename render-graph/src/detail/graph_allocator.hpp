@@ -98,23 +98,22 @@ template <class TagTy>
             auto const mappedPolicy = choose_mapping_policy(trackedInfo);
 
             if (mappedPolicy != MappingPolicy::unmappable) {
-                bool const reads = trackedInfo.hasRandomMappedAccess || trackedInfo.hasMappedReading;
-
-                description.createFlags |= reads ? VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT
-                                                 : VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
+                description.requiredFlags |= VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
 
                 if (mappedPolicy == MappingPolicy::persistent_coherent ||
-                    mappedPolicy == MappingPolicy::persistent_noncoherent) {
+                    mappedPolicy == MappingPolicy::persistent_noncoherent)
                     description.createFlags |= VMA_ALLOCATION_CREATE_MAPPED_BIT;
-                }
 
                 if (mappedPolicy == MappingPolicy::persistent_coherent)
                     description.requiredFlags |= VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
 
-                if (trackedInfo.hasMappedReading)
+                if (trackedInfo.hasMappedReading || trackedInfo.hasRandomMappedAccess)
                     description.preferredFlags |= VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
             }
-        }
+            else
+                description.preferredFlags |= VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+        } else
+            description.preferredFlags |= VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
 
         if (dedicated.prefersDedicatedAllocation || dedicated.requiresDedicatedAllocation) {
             description.createFlags |= VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT;
@@ -249,7 +248,7 @@ create_image_views(vk::Device const device, auto const &requestList, auto const 
         auto const &request = requestList[viewIdx];
         auto const &image = allocatedImageList[request.image.index];
 
-        auto const& description = request.description;
+        auto const &description = request.description;
         vk::ImageViewCreateInfo const createInfo{description.flags,  project_handle(image), description.type,
                                                  description.format, description.mapping,   description.subresource};
 

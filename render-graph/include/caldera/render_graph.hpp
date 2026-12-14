@@ -60,6 +60,8 @@ class RenderGraph {
     [[nodiscard]] bool operator!=(std::nullptr_t) const noexcept;
 
   private:
+    friend class detail::TestAccess<RenderGraph>;
+
     FamilyNumbers m_families;
     detail::GraphAllocator m_allocator;
 

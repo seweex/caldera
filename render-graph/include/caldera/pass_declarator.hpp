@@ -20,6 +20,7 @@ class PassDeclarator {
     extract(std::function<void(vk::CommandBuffer, ResourceMap const &)> &&) && noexcept;
 
     friend class GraphDeclarator;
+    friend class detail::TestAccess<PassDeclarator>;
 
   public:
     /**

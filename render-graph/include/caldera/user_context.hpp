@@ -130,6 +130,7 @@ class UserContext {
     }
 
     friend class GraphExecutor;
+    friend class detail::TestAccess<UserContext>;
 
     ResourceMap *m_resourceMap = nullptr;
     ResourceStateManager *m_stateManager = nullptr;

@@ -1,4 +1,5 @@
 .idea
 .obsidian
+tests/CASES.md
 build
 CMakeUserPresets.json

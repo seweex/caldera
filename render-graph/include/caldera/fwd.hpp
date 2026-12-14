@@ -13,6 +13,7 @@ template <class TagTy> struct BasicResourceVersion;
 
 using ImageID = BasicResourceID<ImageTag>;
 using BufferID = BasicResourceID<BufferTag>;
+struct ImageViewID;
 
 using ImageVersion = BasicResourceVersion<ImageTag>;
 using BufferVersion = BasicResourceVersion<BufferTag>;
@@ -49,6 +50,8 @@ class UserContext;
 } // namespace caldera
 
 namespace caldera::detail {
+template <class> class TestAccess;
+
 enum class HazardType;
 enum class AccessKind;
 
