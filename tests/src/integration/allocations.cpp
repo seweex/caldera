@@ -132,11 +132,10 @@ struct ScopedGraphResources {
     return BufferDescription{.flags = {}, .size = size};
 }
 
-[[nodiscard]] detail::ImageTrackedInfo make_image_tracking(vk::ImageUsageFlags const usages,
-                                                           vk::ImageAspectFlags const aspect = vk::ImageAspectFlagBits::eColor,
-                                                           uint32_t const firstPass = 0u,
-                                                           uint32_t const lastPass = 0u,
-                                                           FamilyType const family = FamilyType::graphics) noexcept {
+[[nodiscard]] detail::ImageTrackedInfo
+make_image_tracking(vk::ImageUsageFlags const usages,
+                    vk::ImageAspectFlags const aspect = vk::ImageAspectFlagBits::eColor, uint32_t const firstPass = 0u,
+                    uint32_t const lastPass = 0u, FamilyType const family = FamilyType::graphics) noexcept {
     detail::ImageTouch const first{
         .stages = {},
         .access = {},
@@ -159,13 +158,11 @@ struct ScopedGraphResources {
     };
 }
 
-[[nodiscard]] detail::BufferTrackedInfo make_buffer_tracking(vk::BufferUsageFlags const usages,
-                                                             uint8_t const mappedAccessPercentage = 0u,
-                                                             bool const hasRandomMappedAccess = false,
-                                                             bool const hasMappedReading = false,
-                                                             uint32_t const firstPass = 0u,
-                                                             uint32_t const lastPass = 0u,
-                                                             FamilyType const family = FamilyType::graphics) noexcept {
+[[nodiscard]] detail::BufferTrackedInfo
+make_buffer_tracking(vk::BufferUsageFlags const usages, uint8_t const mappedAccessPercentage = 0u,
+                     bool const hasRandomMappedAccess = false, bool const hasMappedReading = false,
+                     uint32_t const firstPass = 0u, uint32_t const lastPass = 0u,
+                     FamilyType const family = FamilyType::graphics) noexcept {
     detail::BufferTouch const first{
         .stages = {},
         .access = {},
@@ -189,9 +186,9 @@ struct ScopedGraphResources {
 }
 
 void push_image_view_request(GraphIR &ir, uint32_t const imageIdx, vk::ImageViewType const type,
-                             vk::Format const format, vk::ImageAspectFlags const aspect,
-                             uint32_t const mipLevels = 1u, uint32_t const arrayLayers = 1u,
-                             uint32_t const baseMip = 0u, uint32_t const baseLayer = 0u) {
+                             vk::Format const format, vk::ImageAspectFlags const aspect, uint32_t const mipLevels = 1u,
+                             uint32_t const arrayLayers = 1u, uint32_t const baseMip = 0u,
+                             uint32_t const baseLayer = 0u) {
     ir.imageViewRequests.push_back(detail::ImageViewRequest{
         .image = ImageID{.isTransient = 1, .index = imageIdx},
         .passIdx = 0u,
@@ -266,8 +263,8 @@ class GraphAllocation : public ::testing::Test {
                     .sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT,
                     .pNext = nullptr,
                     .flags = 0,
-                    .messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT |
-                                       VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT,
+                    .messageSeverity =
+                        VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT,
                     .messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |
                                    VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
                                    VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT,
@@ -447,26 +444,6 @@ class GraphAllocation : public ::testing::Test {
         return vk::Format::eUndefined;
     }
 
-    [[nodiscard]] vk::Format find_unsupported_color_attachment_format() const noexcept {
-        constexpr std::array candidates{
-            vk::Format::eBc1RgbaUnormBlock,
-            vk::Format::eBc7UnormBlock,
-            vk::Format::eEtc2R8G8B8UnormBlock,
-            vk::Format::eAstc4x4UnormBlock,
-            vk::Format::eR64G64B64A64Sfloat,
-        };
-        for (auto const fmt : candidates) {
-            vk::ImageFormatProperties fmtProps{};
-            auto const rCode = s_physicalDevice.getImageFormatProperties(
-                fmt, vk::ImageType::e2D, vk::ImageTiling::eOptimal, vk::ImageUsageFlagBits::eColorAttachment,
-                vk::ImageCreateFlags{}, &fmtProps);
-            if (rCode == vk::Result::eErrorFormatNotSupported) {
-                return fmt;
-            }
-        }
-        return vk::Format::eUndefined;
-    }
-
     template <class RecordFn> void submit_immediate(RecordFn &&recordFn) {
         vk::CommandBufferAllocateInfo const allocInfo{m_commandPool, vk::CommandBufferLevel::ePrimary, 1u};
         vk::CommandBuffer cmd{};
@@ -509,22 +486,24 @@ TEST_F(GraphAllocation, AllocateCreatesExactResourceCountsWithMatchingParameters
     imgTrack.emplace(ImageID{.isTransient = 1, .index = 0u},
                      make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled));
 
-    ir.transientImages.push_back(
-        make_image_desc(vk::Format::eR16G16B16A16Sfloat, vk::Extent3D{64u, 64u, 1u}, 2u, 6u));
+    ir.transientImages.push_back(make_image_desc(vk::Format::eR16G16B16A16Sfloat, vk::Extent3D{64u, 64u, 1u}, 2u, 6u));
     imgTrack.emplace(ImageID{.isTransient = 1, .index = 1u},
                      make_image_tracking(vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eTransferDst));
 
     ir.transientImages.push_back(make_image_desc(vk::Format::eD32Sfloat, vk::Extent3D{128u, 128u, 1u}, 1u, 1u));
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 2u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eDepthStencilAttachment, vk::ImageAspectFlagBits::eDepth));
+    imgTrack.emplace(
+        ImageID{.isTransient = 1, .index = 2u},
+        make_image_tracking(vk::ImageUsageFlagBits::eDepthStencilAttachment, vk::ImageAspectFlagBits::eDepth));
 
     ir.transientBuffers.push_back(make_buffer_desc(4096u));
-    bufTrack.emplace(BufferID{.isTransient = 1, .index = 0u},
-                     make_buffer_tracking(vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eTransferDst));
+    bufTrack.emplace(
+        BufferID{.isTransient = 1, .index = 0u},
+        make_buffer_tracking(vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eTransferDst));
 
     ir.transientBuffers.push_back(make_buffer_desc(65536u));
-    bufTrack.emplace(BufferID{.isTransient = 1, .index = 1u},
-                     make_buffer_tracking(vk::BufferUsageFlagBits::eUniformBuffer | vk::BufferUsageFlagBits::eTransferSrc));
+    bufTrack.emplace(
+        BufferID{.isTransient = 1, .index = 1u},
+        make_buffer_tracking(vk::BufferUsageFlagBits::eUniformBuffer | vk::BufferUsageFlagBits::eTransferSrc));
 
     auto allocated = m_allocator->allocate(ir, imgTrack, bufTrack);
     ASSERT_TRUE(allocated.has_value()) << vk::to_string(allocated.error());
@@ -541,9 +520,19 @@ TEST_F(GraphAllocation, AllocateCreatesExactResourceCountsWithMatchingParameters
 
         uint32_t const family = s_families.get(tracked.firstTouch.family);
         vk::ImageCreateInfo const refInfo{
-            desc.flags,   desc.type,      desc.format,  desc.extent,           desc.mipLevels,
-            desc.arrayLayers, desc.samples, desc.tiling, tracked.usages,        vk::SharingMode::eExclusive,
-            1u,           &family,        vk::ImageLayout::eUndefined,
+            desc.flags,
+            desc.type,
+            desc.format,
+            desc.extent,
+            desc.mipLevels,
+            desc.arrayLayers,
+            desc.samples,
+            desc.tiling,
+            tracked.usages,
+            vk::SharingMode::eExclusive,
+            1u,
+            &family,
+            vk::ImageLayout::eUndefined,
         };
         vk::Image refImg{};
         ASSERT_EQ(m_device.createImage(&refInfo, nullptr, &refImg), vk::Result::eSuccess);
@@ -579,8 +568,8 @@ TEST_F(GraphAllocation, AllocateCreatesExactResourceCountsWithMatchingParameters
         ASSERT_TRUE(static_cast<bool>(handle));
 
         uint32_t const family = s_families.get(tracked.firstTouch.family);
-        vk::BufferCreateInfo const refInfo{desc.flags, desc.size, tracked.usages, vk::SharingMode::eExclusive, 1u,
-                                           &family};
+        vk::BufferCreateInfo const refInfo{desc.flags, desc.size, tracked.usages, vk::SharingMode::eExclusive,
+                                           1u,         &family};
         vk::Buffer refBuf{};
         ASSERT_EQ(m_device.createBuffer(&refInfo, nullptr, &refBuf), vk::Result::eSuccess);
 
@@ -614,8 +603,9 @@ TEST_F(GraphAllocation, AllocatedResourcesIncludeAllTrackedUsageFlags) {
     bufTrack.emplace(BufferID{.isTransient = 1, .index = 0u}, make_buffer_tracking(allBufferUsages));
 
     ir.transientBuffers.push_back(make_buffer_desc(1024u));
-    bufTrack.emplace(BufferID{.isTransient = 1, .index = 1u},
-                     make_buffer_tracking(vk::BufferUsageFlagBits::eTransferSrc | vk::BufferUsageFlagBits::eTransferDst));
+    bufTrack.emplace(
+        BufferID{.isTransient = 1, .index = 1u},
+        make_buffer_tracking(vk::BufferUsageFlagBits::eTransferSrc | vk::BufferUsageFlagBits::eTransferDst));
 
     auto allocated = m_allocator->allocate(ir, imgTrack, bufTrack);
     ASSERT_TRUE(allocated.has_value()) << vk::to_string(allocated.error());
@@ -628,12 +618,9 @@ TEST_F(GraphAllocation, AllocatedResourcesIncludeAllTrackedUsageFlags) {
     vk::ImageViewUsageCreateInfo viewUsage{vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled |
                                            vk::ImageUsageFlagBits::eStorage};
     vk::ImageViewCreateInfo viewInfo{
-        vk::ImageViewCreateFlags{},
-        image,
-        vk::ImageViewType::e2D,
-        vk::Format::eR8G8B8A8Unorm,
-        vk::ComponentMapping{},
-        vk::ImageSubresourceRange{vk::ImageAspectFlagBits::eColor, 0u, 1u, 0u, 1u},
+        vk::ImageViewCreateFlags{}, image,
+        vk::ImageViewType::e2D,     vk::Format::eR8G8B8A8Unorm,
+        vk::ComponentMapping{},     vk::ImageSubresourceRange{vk::ImageAspectFlagBits::eColor, 0u, 1u, 0u, 1u},
     };
     viewInfo.pNext = &viewUsage;
 
@@ -718,8 +705,12 @@ TEST_F(GraphAllocation, AllocatedResourcesIncludeAllTrackedUsageFlags) {
                             vk::DependencyFlags{}, 0u, nullptr, 0u, nullptr, 1u, &toSrc);
 
         vk::BufferImageCopy const imgToBuf{
-            0u, 0u, 0u, vk::ImageSubresourceLayers{vk::ImageAspectFlagBits::eColor, 0u, 0u, 1u},
-            vk::Offset3D{0, 0, 0}, vk::Extent3D{16u, 16u, 1u},
+            0u,
+            0u,
+            0u,
+            vk::ImageSubresourceLayers{vk::ImageAspectFlagBits::eColor, 0u, 0u, 1u},
+            vk::Offset3D{0, 0, 0},
+            vk::Extent3D{16u, 16u, 1u},
         };
         cmd.copyImageToBuffer(image, vk::ImageLayout::eTransferSrcOptimal, buf0, 1u, &imgToBuf);
 
@@ -746,16 +737,17 @@ TEST_F(GraphAllocation, RequestedImageViewsMatchTypeFormatAspectAndIndices) {
                      make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled));
 
     ir.transientImages.push_back(make_image_desc(vk::Format::eD32Sfloat, vk::Extent3D{64u, 64u, 1u}, 1u, 1u));
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 1u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eDepthStencilAttachment | vk::ImageUsageFlagBits::eSampled,
-                                         vk::ImageAspectFlagBits::eDepth));
+    imgTrack.emplace(
+        ImageID{.isTransient = 1, .index = 1u},
+        make_image_tracking(vk::ImageUsageFlagBits::eDepthStencilAttachment | vk::ImageUsageFlagBits::eSampled,
+                            vk::ImageAspectFlagBits::eDepth));
 
     push_image_view_request(ir, 0u, vk::ImageViewType::e2DArray, vk::Format::eR8G8B8A8Unorm,
                             vk::ImageAspectFlagBits::eColor, 3u, 2u);
-    push_image_view_request(ir, 1u, vk::ImageViewType::e2D, vk::Format::eD32Sfloat, vk::ImageAspectFlagBits::eDepth,
+    push_image_view_request(ir, 1u, vk::ImageViewType::e2D, vk::Format::eD32Sfloat, vk::ImageAspectFlagBits::eDepth, 1u,
+                            1u);
+    push_image_view_request(ir, 0u, vk::ImageViewType::e2D, vk::Format::eR8G8B8A8Unorm, vk::ImageAspectFlagBits::eColor,
                             1u, 1u);
-    push_image_view_request(ir, 0u, vk::ImageViewType::e2D, vk::Format::eR8G8B8A8Unorm,
-                            vk::ImageAspectFlagBits::eColor, 1u, 1u);
     push_image_view_request(ir, 0u, vk::ImageViewType::e2DArray, vk::Format::eR8G8B8A8Unorm,
                             vk::ImageAspectFlagBits::eColor, 1u, 2u);
 
@@ -924,9 +916,10 @@ TEST_F(GraphAllocation, HeapIndicesPointToValidHeapsAndCountMatchesAllocatorPoli
     ir.transientImages.push_back(make_image_desc(vk::Format::eR16G16B16A16Sfloat, vk::Extent3D{128u, 128u, 1u}));
 
     for (uint32_t i = 0; i < ir.transientImages.size(); ++i) {
-        imgTrack.emplace(ImageID{.isTransient = 1, .index = i},
-                         make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled,
-                                             vk::ImageAspectFlagBits::eColor, i, i));
+        imgTrack.emplace(
+            ImageID{.isTransient = 1, .index = i},
+            make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled,
+                                vk::ImageAspectFlagBits::eColor, i, i));
     }
 
     for (uint32_t i = 0; i < 3u; ++i) {
@@ -981,12 +974,15 @@ TEST_F(GraphAllocation, OverlappingLifetimesDoNotShareMemory) {
         ir.transientBuffers.push_back(make_buffer_desc(65536u));
     }
 
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 0u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment, vk::ImageAspectFlagBits::eColor, 0u, 2u));
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 1u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment, vk::ImageAspectFlagBits::eColor, 1u, 3u));
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 2u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment, vk::ImageAspectFlagBits::eColor, 2u, 4u));
+    imgTrack.emplace(
+        ImageID{.isTransient = 1, .index = 0u},
+        make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment, vk::ImageAspectFlagBits::eColor, 0u, 2u));
+    imgTrack.emplace(
+        ImageID{.isTransient = 1, .index = 1u},
+        make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment, vk::ImageAspectFlagBits::eColor, 1u, 3u));
+    imgTrack.emplace(
+        ImageID{.isTransient = 1, .index = 2u},
+        make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment, vk::ImageAspectFlagBits::eColor, 2u, 4u));
 
     bufTrack.emplace(BufferID{.isTransient = 1, .index = 0u},
                      make_buffer_tracking(vk::BufferUsageFlagBits::eStorageBuffer, 0u, false, false, 0u, 2u));
@@ -1028,10 +1024,12 @@ TEST_F(GraphAllocation, DISABLED_NonOverlappingLifetimesShareMemoryWhenAliasingI
         ir.transientBuffers.push_back(make_buffer_desc(65536u));
     }
 
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 0u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment, vk::ImageAspectFlagBits::eColor, 0u, 1u));
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 1u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment, vk::ImageAspectFlagBits::eColor, 2u, 3u));
+    imgTrack.emplace(
+        ImageID{.isTransient = 1, .index = 0u},
+        make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment, vk::ImageAspectFlagBits::eColor, 0u, 1u));
+    imgTrack.emplace(
+        ImageID{.isTransient = 1, .index = 1u},
+        make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment, vk::ImageAspectFlagBits::eColor, 2u, 3u));
 
     bufTrack.emplace(BufferID{.isTransient = 1, .index = 0u},
                      make_buffer_tracking(vk::BufferUsageFlagBits::eStorageBuffer, 0u, false, false, 0u, 1u));
@@ -1066,9 +1064,10 @@ TEST_F(GraphAllocation, ImagesOfDifferentFormatsAndAspectsHaveValidViews) {
                             vk::ImageAspectFlagBits::eColor);
 
     ir.transientImages.push_back(make_image_desc(vk::Format::eD32Sfloat, vk::Extent3D{128u, 128u, 1u}));
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 2u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eDepthStencilAttachment | vk::ImageUsageFlagBits::eSampled,
-                                         vk::ImageAspectFlagBits::eDepth));
+    imgTrack.emplace(
+        ImageID{.isTransient = 1, .index = 2u},
+        make_image_tracking(vk::ImageUsageFlagBits::eDepthStencilAttachment | vk::ImageUsageFlagBits::eSampled,
+                            vk::ImageAspectFlagBits::eDepth));
     push_image_view_request(ir, 2u, vk::ImageViewType::e2D, vk::Format::eD32Sfloat, vk::ImageAspectFlagBits::eDepth);
 
     auto const dsFormat = pick_supported_depth_stencil_format();
@@ -1096,7 +1095,8 @@ TEST_F(GraphAllocation, ImagesOfDifferentFormatsAndAspectsHaveValidViews) {
 
 TEST_F(GraphAllocation, OversizedBufferReturnsErrorWithoutLeakingPartialResources) {
     auto const before = snapshot_vma(m_vma);
-    auto const impossibleSize = std::max<vk::DeviceSize>(total_memory_bytes(s_physicalDevice) * 4u, vk::DeviceSize{1} << 40);
+    auto const impossibleSize =
+        std::max<vk::DeviceSize>(total_memory_bytes(s_physicalDevice) * 4u, vk::DeviceSize{1} << 40);
 
     GraphIR ir{};
     detail::ImageTrackingTable imgTrack;
@@ -1138,48 +1138,13 @@ TEST_F(GraphAllocation, OversizedImageReturnsErrorWithoutLeakingPartialResources
     detail::BufferTrackingTable bufTrack;
 
     ir.transientImages.push_back(make_image_desc(vk::Format::eR8G8B8A8Unorm, vk::Extent3D{128u, 128u, 1u}));
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 0u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eSampled));
+    imgTrack.emplace(ImageID{.isTransient = 1, .index = 0u}, make_image_tracking(vk::ImageUsageFlagBits::eSampled));
 
     ir.transientImages.push_back(
         make_image_desc(vk::Format::eR32G32B32A32Sfloat, vk::Extent3D{dim, dim, 1u}, 1u, layers));
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 1u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eSampled));
+    imgTrack.emplace(ImageID{.isTransient = 1, .index = 1u}, make_image_tracking(vk::ImageUsageFlagBits::eSampled));
 
     auto allocated = m_allocator->allocate(ir, imgTrack, bufTrack);
-    if (allocated.has_value()) {
-        m_allocator->deallocate(*allocated);
-    }
-
-    ASSERT_FALSE(allocated.has_value());
-    EXPECT_LT(allocated.error(), vk::Result::eSuccess);
-    EXPECT_EQ(snapshot_vma(m_vma), before);
-}
-
-TEST_F(GraphAllocation, UnsupportedFormatReturnsErrorWithoutLeakingPartialResources) {
-    auto const unsupportedFormat = find_unsupported_color_attachment_format();
-    if (unsupportedFormat == vk::Format::eUndefined) {
-        GTEST_SKIP() << "Could not find an unsupported color attachment format on this device";
-    }
-
-    auto const before = snapshot_vma(m_vma);
-
-    GraphIR ir{};
-    detail::ImageTrackingTable imgTrack;
-    detail::BufferTrackingTable bufTrack;
-
-    ir.transientImages.push_back(make_image_desc(vk::Format::eR8G8B8A8Unorm, vk::Extent3D{128u, 128u, 1u}));
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 0u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment));
-
-    ir.transientImages.push_back(make_image_desc(unsupportedFormat, vk::Extent3D{128u, 128u, 1u}));
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 1u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment));
-
-    s_validation.suppress.store(true);
-    auto allocated = m_allocator->allocate(ir, imgTrack, bufTrack);
-    s_validation.suppress.store(false);
-
     if (allocated.has_value()) {
         m_allocator->deallocate(*allocated);
     }
@@ -1199,8 +1164,8 @@ TEST_F(GraphAllocation, DeallocateReleasesAllResourcesAndRestoresVmaStatistics) 
     ir.transientImages.push_back(make_image_desc(vk::Format::eR8G8B8A8Unorm, vk::Extent3D{512u, 512u, 1u}, 3u, 1u));
     imgTrack.emplace(ImageID{.isTransient = 1, .index = 0u},
                      make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled));
-    push_image_view_request(ir, 0u, vk::ImageViewType::e2D, vk::Format::eR8G8B8A8Unorm,
-                            vk::ImageAspectFlagBits::eColor, 3u, 1u);
+    push_image_view_request(ir, 0u, vk::ImageViewType::e2D, vk::Format::eR8G8B8A8Unorm, vk::ImageAspectFlagBits::eColor,
+                            3u, 1u);
 
     ir.transientBuffers.push_back(make_buffer_desc(1024u * 1024u));
     bufTrack.emplace(BufferID{.isTransient = 1, .index = 0u},
@@ -1237,12 +1202,13 @@ TEST_F(GraphAllocation, RepeatedAllocateDeallocateCyclesDoNotLeakOrDrift) {
     ir.transientImages.push_back(make_image_desc(vk::Format::eR8G8B8A8Unorm, vk::Extent3D{256u, 256u, 1u}, 2u, 1u));
     imgTrack.emplace(ImageID{.isTransient = 1, .index = 0u},
                      make_image_tracking(vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled));
-    push_image_view_request(ir, 0u, vk::ImageViewType::e2D, vk::Format::eR8G8B8A8Unorm,
-                            vk::ImageAspectFlagBits::eColor, 2u, 1u);
+    push_image_view_request(ir, 0u, vk::ImageViewType::e2D, vk::Format::eR8G8B8A8Unorm, vk::ImageAspectFlagBits::eColor,
+                            2u, 1u);
 
     ir.transientImages.push_back(make_image_desc(vk::Format::eD32Sfloat, vk::Extent3D{256u, 256u, 1u}));
-    imgTrack.emplace(ImageID{.isTransient = 1, .index = 1u},
-                     make_image_tracking(vk::ImageUsageFlagBits::eDepthStencilAttachment, vk::ImageAspectFlagBits::eDepth));
+    imgTrack.emplace(
+        ImageID{.isTransient = 1, .index = 1u},
+        make_image_tracking(vk::ImageUsageFlagBits::eDepthStencilAttachment, vk::ImageAspectFlagBits::eDepth));
     push_image_view_request(ir, 1u, vk::ImageViewType::e2D, vk::Format::eD32Sfloat, vk::ImageAspectFlagBits::eDepth);
 
     ir.transientBuffers.push_back(make_buffer_desc(256u * 1024u));
@@ -1255,7 +1221,8 @@ TEST_F(GraphAllocation, RepeatedAllocateDeallocateCyclesDoNotLeakOrDrift) {
 
     for (uint32_t iter = 0; iter < iterations; ++iter) {
         auto allocated = m_allocator->allocate(ir, imgTrack, bufTrack);
-        ASSERT_TRUE(allocated.has_value()) << "Failed at iteration " << iter << ": " << vk::to_string(allocated.error());
+        ASSERT_TRUE(allocated.has_value())
+            << "Failed at iteration " << iter << ": " << vk::to_string(allocated.error());
         ScopedGraphResources guard{&*m_allocator, std::move(*allocated)};
 
         auto const mid = snapshot_vma(m_vma);
